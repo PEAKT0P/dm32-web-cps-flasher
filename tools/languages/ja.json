@@ -1616,5 +1616,13 @@
  "Folk": "民謡",
  "Documentary": "ドキュメンタリー",
  "ALARM": "警報",
- "Traffic": "交通情報"
+ "Traffic": "交通情報",
+ "Units": "単位",
+ "Metric": "メートル法",
+ "Imperial": "ヤードポンド法",
+ "RX CTCSS": "RX CTCSS",
+ "RX DCS": "RX DCS",
+ "TX CTCSS": "TX CTCSS",
+ "TX DCS": "TX DCS",
+ "P1 CTCSS/DCS  # TX/RX": "P1 CTCSS/DCS  # TX/RX"
 }

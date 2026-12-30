@@ -13,8 +13,21 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tools/languages'))
 from build import NAMES, read, write
 from install_dm32 import install
+from prepare import firmware_options
 from prepare_release import stage
 from radio_locale import dm32_ui_stack, encoded, font, set_language, substitute
+
+
+class FirmwareOptions(unittest.TestCase):
+    def test_reproduce_phase2_units_only_when_present(self):
+        for board, variant, features, expected in (
+                ('dm32', 'full', 'FM,DTMF', []),
+                ('dm32', 'p25-phase2', 'FM,P25_PHASE2', ['--p25-phase2']),
+                ('dm32', 'p25-phase2', 'FM,UNITS,P25_PHASE2', ['--p25-phase2', '--extension', 'units']),
+                ('dm36', 'p25-phase2', 'FM,P25_PHASE2', ['--board', 'dm36', '--p25-phase2'])):
+            with self.subTest(board=board, variant=variant, features=features):
+                base = dict(board=board, variant=variant, features=features)
+                self.assertEqual(firmware_options(base), expected)
 
 
 class ReceiveLabels(unittest.TestCase):
@@ -22,7 +35,9 @@ class ReceiveLabels(unittest.TestCase):
         labels = ('Skip unknown', 'Data RX', 'Select a decoder', 'Check AM/FM or stop scan',
                   'Listening...', 'Next page', 'Stop RX', 'WIRES-X room', 'No active TG', 'Unconfirmed',
                   'Stop dual watch first', 'Target unavailable', 'Hold OK: bulk', 'Copied. TX locked.',
-                  'Use for RX and TX', 'Both channels in turn', 'Follow station (AF)', 'Weather')
+                  'Use for RX and TX', 'Both channels in turn', 'Follow station (AF)', 'Weather',
+                  'Units', 'Metric', 'Imperial', 'RX CTCSS', 'TX CTCSS', 'RX DCS', 'TX DCS',
+                  'P1 CTCSS/DCS  # TX/RX')
         reference = read(ROOT / 'tools/languages/es.json')
         for code in NAMES.keys() - {'en'}:
             with self.subTest(language=code):

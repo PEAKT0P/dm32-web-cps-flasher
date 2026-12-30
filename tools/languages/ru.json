@@ -1616,5 +1616,13 @@
  "Folk": "Фолк",
  "Documentary": "Документалистика",
  "ALARM": "ТРЕВОГА",
- "Traffic": "Дорожная сводка"
+ "Traffic": "Дорожная сводка",
+ "Units": "Единицы",
+ "Metric": "Метрические",
+ "Imperial": "Имперские",
+ "RX CTCSS": "RX CTCSS",
+ "RX DCS": "RX DCS",
+ "TX CTCSS": "TX CTCSS",
+ "TX DCS": "TX DCS",
+ "P1 CTCSS/DCS  # TX/RX": "P1 CTCSS/DCS  # TX/RX"
 }

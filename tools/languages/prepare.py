@@ -27,6 +27,18 @@ def load(path):
     return mod
 
 
+def firmware_options(base):
+    """Reproduce the source overlays before build.switches checks the manifest."""
+    board = base['board']
+    options = ['--board', board] if board == 'dm36' else []
+    if base['variant'] == 'p25-phase2':
+        options.append('--p25-phase2')
+        # UNITS is introduced by a source patch, so CONFIG_UNITS alone is insufficient.
+        if board == 'dm32' and 'UNITS' in base['features'].split(','):
+            options.extend(['--extension', 'units'])
+    return options
+
+
 def prepare(root, work, base, jobs):
     board, commit = base['board'], base['git_full']
     tree = work/'firmware'
@@ -52,11 +64,7 @@ def prepare(root, work, base, jobs):
         upstream.run = before_make
         saved = sys.argv
         try:
-            sys.argv = [str(upstream.__file__),'--tree',str(tree),'--jobs',str(jobs)]
-            if board == 'dm36':
-                sys.argv += ['--board',board]
-            if base['variant'] == 'p25-phase2':
-                sys.argv += ['--p25-phase2']
+            sys.argv = [str(upstream.__file__), '--tree', str(tree), '--jobs', str(jobs), *firmware_options(base)]
             upstream.main()
         finally:
             sys.argv = saved
