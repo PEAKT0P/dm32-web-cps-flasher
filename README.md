@@ -71,6 +71,25 @@ La compensación de ecos para P25 Fase 1 se activa automáticamente en los perfi
 
 El editor muestra **P25 ADP (ARC4-40)** si el firmware anuncia `P25_ADP`. En canales P25 troncales con esa clave solo se habilita recepción de Fase 1.
 
+## Tonos FM en el DM-32UV y el DM-36
+
+En FM, pulsa `*` y luego `3` para abrir el ajuste rápido de tonos.
+Con **P1** o **Izquierda** cambias entre CTCSS y DCS. Con **#** eliges
+transmisión (TX), recepción (RX) o ambas. **Arriba** y **Abajo** aplican
+el valor al instante. Pulsa **OK** para cerrar.
+
+El editor de canales de la radio muestra cuatro filas. Cada sentido admite
+un solo tono. Por ejemplo, puedes combinar **RX DCS** con **TX CTCSS**.
+
+| En la fila | Teclea | Resultado |
+| --- | --- | --- |
+| RX CTCSS o TX CTCSS | `885` | 88,5 Hz |
+| RX DCS o TX DCS | `023` | D023N |
+| RX DCS o TX DCS | `023` y **Arriba** | D023I |
+
+DCS admite dígitos del 0 al 7. Si transmites con DCS normal o invertido,
+el firmware genera los dígitos DTMF en el audio para conservar el nivel de DCS.
+
 ## Codeplugs grandes en el DM-32UV
 
 El editor web puede repartir los ajustes RFKV entre dos sectores de 4 KiB. El segundo almacena únicamente etiquetas de modo por canal. Los sistemas y las claves permanecen en el sector principal. La capacidad útil combinada llega a 8,160 bytes, según el tamaño de los registros.
