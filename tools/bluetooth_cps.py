@@ -17,7 +17,7 @@ P25_KEY_ID_PATCH = ROOT / "generator/p25-key-id.patch"
 RT950_PATCH = ROOT / "generator/rt950-cps.patch"
 RFKV_PATCH = ROOT / "generator/rfkv.patch"
 RT10_KEY_PATCH = ROOT / "generator/rt10-keys.patch"
-OVERLAYS = ("dm36-bluetooth", "auto-digital", "serial-cable-filters", "p25-key-id-format", "rt950-native-cps-v1", "rt10-talkaround", "rfkv-channel-continuation", "flash-sums-retry", "nxdn-scrambler", "tetra-channels", "keep-radio-quick-keys", "startup-tone", "radio-options")
+OVERLAYS = ("dm36-bluetooth", "auto-digital", "serial-cable-filters", "p25-key-id-format", "rt950-native-cps-v1", "rt10-talkaround", "rfkv-channel-continuation", "flash-sums-retry", "nxdn-scrambler", "tetra-channels", "keep-radio-quick-keys", "startup-tone", "radio-options", "m17-aes")
 PAGES = ("codeplug/index.html", "en/codeplug/index.html")
 CATALOG = re.compile(r'(<script type="application/json" id="i18n">)(.*?)(</script>)', re.S)
 ENTRY = re.compile(r'(<script type="module" src="(?:\.\./)+)static/(?:cps/[a-f0-9]{64}/)?js/editor/app\.js(?:\?v=[^"]+)?("></script>)')
@@ -32,7 +32,8 @@ def strings(language):
     values.update(json.loads((ROOT / "generator/strings-radio-options.json").read_text())[language])
     overlay_labels = {"editor.sig.startup", "editor.mode_name.DSTAR", "editor.ctab.tetra", "editor.connection", "editor.keys.p25_id_format", "editor.keys.id_hex", "editor.keys.id_decimal"}
     return {key: value for key, value in values.items() if key in overlay_labels or
-            key.startswith(("editor.dm32.", "editor.connection.", "editor.bluetooth.", "editor.rt950.", "editor.rt10.", "editor.problem.rt950", "editor.radio_err.no_bluetooth",
+            key.startswith(("editor.m17.enc", "editor.m17.key_id", "editor.keys.alg.m17aes", "editor.problem.m17_no_key_id",
+                            "editor.dm32.", "editor.connection.", "editor.bluetooth.", "editor.rt950.", "editor.rt10.", "editor.problem.rt950", "editor.radio_err.no_bluetooth",
                             "editor.radio_err.no_answer_bluetooth", "editor.radio_err.bluetooth_radio"))}
 
 
@@ -154,6 +155,11 @@ def apply(stage):
     if "splashSeconds" not in (stage / "static/js/codeplug/kv.js").read_text():
         subprocess.run(["git", "-c", "core.autocrlf=false", "apply", "-C1", "-"],
                        input=(ROOT / "generator/radio-options.patch").read_bytes(), cwd=stage,
+                       env=dict(os.environ, GIT_CEILING_DIRECTORIES=str(stage.parent)), check=True)
+    # After every other overlay: M17 AES voice encryption (the channel's key id and the keyring's M17 keys)
+    if "m17aes128" not in (stage / "static/js/codeplug/channelmodes.js").read_text():
+        subprocess.run(["git", "-c", "core.autocrlf=false", "apply", "-C1", "-"],
+                       input=(ROOT / "generator/m17-aes.patch").read_bytes(), cwd=stage,
                        env=dict(os.environ, GIT_CEILING_DIRECTORIES=str(stage.parent)), check=True)
     for module in (stage / "static/js").rglob("*.js"):
         module.write_bytes(module.read_bytes().replace(b"\r\n", b"\n"))

@@ -573,6 +573,8 @@ export const KEY_ALGS = [
 	{ alg: 0x25, token: "dmr", idMin: 1, idMax: 255, hex: false },	// DMR AES-256, Motorola layout
 	{ alg: 0x24, token: "dmr128", idMin: 1, idMax: 255, hex: false, bytes: 16 },
 	{ alg: 0x21, token: "arc4", idMin: 1, idMax: 255, hex: false, bytes: 5 },
+	{ alg: 0xB1, token: "m17aes128", idMin: 1, idMax: 255, hex: false, bytes: 16, feature: "M17" },	// M17 AES-128, AES-256:
+	{ alg: 0xB2, token: "m17aes256", idMin: 1, idMax: 255, hex: false, feature: "M17" },	// local ids, never sent
 	{ alg: SCRAMBLER_ALG, token: "nxdn_scrambler", idMax: 63, hex: false, bytes: 2, decimalSeed: true },
 ];
 export const keyAlg = (alg) => KEY_ALGS.find((a) => a.alg === alg) ?? null;

@@ -1,4 +1,13 @@
 {
+  "editor.m17.enc": "Cifrado de voz",
+  "editor.m17.enc_off": "Desactivado",
+  "editor.m17.enc_aes128": "AES-128",
+  "editor.m17.enc_aes256": "AES-256",
+  "editor.m17.key_id": "ID de clave",
+  "editor.m17.key_id_help": "De 1 a 255: la clave M17 de la longitud elegida en el llavero. El cifrado está prohibido en las bandas de radioaficionados en la mayoría de los países.",
+  "editor.keys.alg.m17aes128": "M17 AES-128",
+  "editor.keys.alg.m17aes256": "M17 AES-256",
+  "editor.problem.m17_no_key_id": "Elige un ID de clave. Sin su clave este canal no puede transmitir.",
   "editor.connect.none": "Conecta la radio con su cable de programación o por USB, según el modelo. Enciéndela en modo normal, cierra las otras aplicaciones que usen el puerto y selecciónalo en Chrome o Edge.",
   "editor.channels.cut": "Cortar",
   "editor.channels.copy": "Copiar",

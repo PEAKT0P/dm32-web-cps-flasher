@@ -1,4 +1,13 @@
 {
+  "editor.m17.enc": "Voice encryption",
+  "editor.m17.enc_off": "Off",
+  "editor.m17.enc_aes128": "AES-128",
+  "editor.m17.enc_aes256": "AES-256",
+  "editor.m17.key_id": "Key ID",
+  "editor.m17.key_id_help": "1 to 255: the M17 key of the chosen length in the keyring. Encryption is banned on amateur bands in most countries.",
+  "editor.keys.alg.m17aes128": "M17 AES-128",
+  "editor.keys.alg.m17aes256": "M17 AES-256",
+  "editor.problem.m17_no_key_id": "Choose a key ID. Without its key this channel cannot transmit.",
   "editor.connect.none": "Connect the radio with its programming cable or over USB, as appropriate for the model. Turn it on normally, close other apps using the port, and select it in Chrome or Edge.",
   "editor.channels.cut": "Cut",
   "editor.channels.copy": "Copy",

@@ -7,6 +7,7 @@
 
 import { u8, grow } from "./modebytes.js";
 
+export const ENC_NONE = 0, ENC_AES128 = 1, ENC_AES256 = 2;
 export const CAN_MAX = 15, CALLSIGN_LEN = 9, DEST_ALL = "ALL";
 // The M17 alphabet (base-40 addresses): letters, digits, '-', '/', '.' and space; lower case reads as upper case
 const ALPHABET = /^[A-Za-z0-9\-/. ]*$/;
@@ -28,16 +29,24 @@ function packCall(v, off, s) {
 	}
 }
 
-// --- Conventional channel: byte 0 bits 0-3 the CAN, bytes 1-9 the destination ---
+// --- Conventional channel: byte 0 bits 0-3 the CAN, bytes 1-9 the destination, byte 10 the encryption, byte 11 the
+// key id ---
 
 export function decodeConv(b) {
-	return { can: u8(b, 0) & CAN_MAX, dest: unpackCall(b, 1) || DEST_ALL };
+	const enc = u8(b, 10);
+	return { can: u8(b, 0) & CAN_MAX, dest: unpackCall(b, 1) || DEST_ALL, enc, keyId: enc ? u8(b, 11) : 0 };
 }
 
 export function encodeConv(p, prev = null) {
-	const v = grow(prev, 1 + CALLSIGN_LEN);
+	// A clear channel keeps the 10-byte block; one that has, or had, encryption gets bytes 10 and 11
+	const long = !!p.enc || (prev?.length ?? 0) >= 3 + CALLSIGN_LEN;
+	const v = grow(prev, (long ? 3 : 1) + CALLSIGN_LEN);
 	v[0] = (v[0] & ~CAN_MAX) | (p.can & CAN_MAX);
 	packCall(v, 1, !p.dest ? DEST_ALL : p.dest);
+	if (long) {
+		v[10] = p.enc ?? ENC_NONE;
+		v[11] = p.enc ? p.keyId & 0xFF : 0;
+	}
 	return v;
 }
 
@@ -65,14 +74,17 @@ export const m17Kind = {
 	defaultTx: true,
 	recordFields: [],
 	flags: {},
-	newParams: () => ({ can: 0, dest: DEST_ALL }),
+	newParams: () => ({ can: 0, dest: DEST_ALL, enc: ENC_NONE, keyId: 0 }),
 	decode: decodeConv,
 	encode: encodeConv,
 	fields: () => [
 		{ key: "can", label: "editor.m17.can", type: "int", min: 0, max: CAN_MAX, help: "editor.m17.can_help" },
 		{ key: "dest", label: "editor.m17.dest", type: "text", blank: DEST_ALL, help: "editor.m17.dest_help" },
+		{ key: "enc", label: "editor.m17.enc", type: "select", options: () => [[ENC_NONE, "editor.m17.enc_off"], [ENC_AES128, "editor.m17.enc_aes128"], [ENC_AES256, "editor.m17.enc_aes256"]] },
+		{ key: "keyId", label: "editor.m17.key_id", type: "int", min: 0, max: 255, help: "editor.m17.key_id_help" },
 	],
 	validate(c, p, problem) {
+		if (p.enc && !(p.keyId >= 1)) problem.warn("keyId", "m17_no_key_id");
 		if (!destinationOk(p.dest)) problem.warn("dest", "m17_call_chars");
 	},
 	settings: {
