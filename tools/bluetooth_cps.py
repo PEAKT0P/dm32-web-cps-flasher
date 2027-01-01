@@ -183,6 +183,12 @@ def refresh_current():
         raise ValueError("Missing editor entry")
     old_entry = re.search(r'src="([^"]+)"', match[0])[1].split("?")[0]
     old_modules = (page.parent / old_entry).resolve().parents[1]
+    if not old_modules.is_dir():
+        bundles = [path / "js" for path in (ROOT / "static/cps").iterdir()
+                   if re.fullmatch(r"[0-9a-f]{64}", path.name) and (path / "js").is_dir()]
+        if len(bundles) != 1:
+            raise FileNotFoundError(f"Editor bundle referenced by {page} is missing, and found {len(bundles)} current bundles")
+        old_modules = bundles[0]
     with tempfile.TemporaryDirectory(prefix="cps-bluetooth-", dir=ROOT) as temporary:
         stage = Path(temporary)
         shutil.copytree(old_modules, stage / "static/js")

@@ -46,6 +46,8 @@ class Rt950OverlayTest(unittest.TestCase):
         worker = (ROOT / "sw.js").read_text()
         entries = json.loads(re.search(r"const PRECACHE = (\[.*?\]);", worker, re.S)[1])
         self.assertTrue(entries)
+        for page in ("codeplug/index.html", "en/codeplug/index.html"):
+            self.assertIn(f"static/cps/{digest}/js/editor/app.js", (ROOT / page).read_text())
         for entry in entries:
             path, _, query = entry.partition("?")
             file = ROOT / path

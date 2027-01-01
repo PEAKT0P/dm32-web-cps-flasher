@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: MIT
-const FLASHER_ORIGIN = "https://donttellmeimcute.github.io";
+const FLASHER_ORIGINS = new Set([
+    "https://donttellmeimcute.github.io",
+    "https://peakt0p.github.io"
+]);
 const MAX_BODY_BYTES = 65536;
+
+function supportersHeaders(request) {
+    const origin = request.headers.get("Origin");
+    const headers = { "Cache-Control": "no-store", "Vary": "Origin" };
+    if (FLASHER_ORIGINS.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
+    return headers;
+}
 
 async function handleTip(request, env) {
     if (!env.KOFI_VERIFICATION_TOKEN) return new Response(null, { status: 503 });
@@ -54,11 +64,11 @@ async function handleTip(request, env) {
     return new Response(null, { status: 200 });
 }
 
-async function listSupporters(env) {
+async function listSupporters(request, env) {
     const { results } = await env.DB.prepare("SELECT name FROM supporters ORDER BY name_key").all();
     const supporters = results.map(({ name }) => name);
     return Response.json({ supporters }, {
-        headers: { "Access-Control-Allow-Origin": FLASHER_ORIGIN, "Cache-Control": "no-store" }
+        headers: supportersHeaders(request)
     });
 }
 
@@ -67,7 +77,7 @@ export default {
         const path = new URL(request.url).pathname;
         try {
             if (path === "/webhook" && request.method === "POST") return await handleTip(request, env);
-            if (path === "/supporters" && request.method === "GET") return await listSupporters(env);
+            if (path === "/supporters" && request.method === "GET") return await listSupporters(request, env);
             return new Response(null, { status: 404 });
         } catch {
             return new Response(null, { status: 503 });
